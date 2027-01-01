@@ -1,0 +1,21 @@
+{{- $serviceMonitor := .Values.serviceMonitor | default dict }}
+{{- if and (ne .Values.enabled false) .Values.service $serviceMonitor.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "app.name" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "app.labels" . | nindent 4 }}
+    {{- with $serviceMonitor.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "app.selectorLabels" . | nindent 6 }}
+  endpoints:
+    - port: {{ $serviceMonitor.port | default "http" }}
+      path: {{ $serviceMonitor.path | default "/metrics" }}
+      interval: {{ $serviceMonitor.interval | default "15s" }}
+{{- end }}

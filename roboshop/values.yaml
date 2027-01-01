@@ -8,3 +8,13 @@ imageRegistry: 633788536644.dkr.ecr.us-east-1.amazonaws.com
 namespace:
   name: roboshop
 
+# Off unless a service values file sets serviceMonitor.enabled: true.
+# A ServiceMonitor is rendered only when the app itself is also enabled.
+serviceMonitor:
+  enabled: false
+  path: /metrics
+  interval: 15s
+  port: http
+  labels:
+    release: kube-prometheus-stack
+
